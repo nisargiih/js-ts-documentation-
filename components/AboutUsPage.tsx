@@ -73,7 +73,7 @@ const AboutUsPage: React.FC = () => {
                         Open Source & Contributions
                     </h2>
                     <p className="text-slate-400 leading-relaxed mb-4">
-                        This project is fully open source and built with the community in mind. I believe in the power of collaborative learning and development. If you find a typo, have a suggestion for new content, or want to improve a feature, your contributions are welcome!
+                        This project is fully open source and built with the community in mind. If you want to add or modify documentation, we welcome your contributions! Please create a pull request on our GitHub repository for any changes or additions you'd like to see.
                     </p>
                     <a 
                         href="https://github.com/example/js-ts-docs" 

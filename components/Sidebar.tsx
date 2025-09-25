@@ -8,6 +8,7 @@ interface SidebarProps {
   projectIntegrationPages: Page[];
   patternsPages: Page[];
   jsTsComparisonsPages: Page[];
+  contributingPages: Page[];
   activePageId: string;
   isSidebarOpen: boolean;
   setIsSidebarOpen: (isOpen: boolean) => void;
@@ -55,6 +56,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     projectIntegrationPages, 
     patternsPages,
     jsTsComparisonsPages,
+    contributingPages,
     activePageId, 
     isSidebarOpen, 
     setIsSidebarOpen 
@@ -65,7 +67,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     setIsSidebarOpen(false);
   };
 
-  const hasResults = gettingStartedPages.length > 0 || jsPages.length > 0 || tsPages.length > 0 || projectIntegrationPages.length > 0 || patternsPages.length > 0 || jsTsComparisonsPages.length > 0;
+  const hasResults = gettingStartedPages.length > 0 || jsPages.length > 0 || tsPages.length > 0 || projectIntegrationPages.length > 0 || patternsPages.length > 0 || jsTsComparisonsPages.length > 0 || contributingPages.length > 0;
 
   return (
     <>
@@ -95,6 +97,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                 <NavSection title="Project Integrations" pages={projectIntegrationPages} activePageId={activePageId} onItemClick={handleItemClick} />
                 <NavSection title="Patterns & Best Practices" pages={patternsPages} activePageId={activePageId} onItemClick={handleItemClick} />
                 <NavSection title="JS vs TS Comparisons" pages={jsTsComparisonsPages} activePageId={activePageId} onItemClick={handleItemClick} />
+                <NavSection title="Contributing" pages={contributingPages} activePageId={activePageId} onItemClick={handleItemClick} />
             </>
           ) : (
             <p className="px-4 text-slate-500 dark:text-slate-400">No results found.</p>

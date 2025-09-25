@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { LandingPageId } from '../App';
 import { GitHubIcon } from './Icons';
 
@@ -35,6 +35,17 @@ const NavLink: React.FC<{
 
 const LandingHeader: React.FC<LandingHeaderProps> = ({ activePage, setActivePage }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [isScrolled, setIsScrolled] = useState(false);
+
+    useEffect(() => {
+        const handleScroll = () => {
+            setIsScrolled(window.scrollY > 10);
+        };
+        window.addEventListener('scroll', handleScroll);
+        return () => {
+            window.removeEventListener('scroll', handleScroll);
+        };
+    }, []);
     
     const navItems = (
         <>
@@ -51,7 +62,7 @@ const LandingHeader: React.FC<LandingHeaderProps> = ({ activePage, setActivePage
     );
 
     return (
-        <header className="absolute top-0 left-0 right-0 z-20 py-4 px-4 sm:px-6">
+        <header className={`sticky top-0 left-0 right-0 z-30 py-4 px-4 sm:px-6 transition-all duration-300 ${isScrolled ? 'bg-slate-900/70 backdrop-blur-sm shadow-lg' : 'bg-transparent'}`}>
             <div className="max-w-7xl mx-auto flex justify-between items-center">
                 <h1 className="text-xl font-bold text-white">JS/TS Docs</h1>
                 <nav className="hidden md:flex items-center">

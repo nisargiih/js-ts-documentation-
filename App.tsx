@@ -1,9 +1,12 @@
+
+
+
 import React, { useState, useMemo, useEffect } from 'react';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import ContentRenderer from './components/ContentRenderer';
 import { ThemeProvider } from './contexts/ThemeContext';
-import { GETTING_STARTED_PAGES, JS_PAGES, TS_PAGES, PROJECT_INTEGRATION_PAGES, PATTERNS_PAGES, JS_TS_COMPARISONS_PAGES, ALL_PAGES } from './constants';
+import { GETTING_STARTED_PAGES, JS_PAGES, TS_PAGES, PROJECT_INTEGRATION_PAGES, PATTERNS_PAGES, JS_TS_COMPARISONS_PAGES, CONTRIBUTING_PAGES, ALL_PAGES } from './constants';
 import type { Page } from './types';
 import Spinner from './components/Spinner';
 import HomePage from './components/HomePage';
@@ -12,6 +15,45 @@ import LandingLayout from './components/LandingLayout';
 import AboutUsPage from './components/AboutUsPage';
 
 declare var Fuse: any;
+
+// A very strict "whitelisting" function to extract searchable text.
+// Instead of blacklisting bad types, it only processes known-safe structures,
+// which is a more robust way to prevent circular reference errors.
+const getSearchableText = (data: any): string => {
+  // Base cases for recursion
+  if (!data) {
+    return '';
+  }
+  if (typeof data === 'string') {
+    return data;
+  }
+  if (typeof data === 'number' || typeof data === 'boolean') {
+    return String(data);
+  }
+
+  // Recursive cases for safe container types
+  if (Array.isArray(data)) {
+    return data.map(getSearchableText).join(' ');
+  }
+  
+  // Whitelist specific object shapes we expect in our content data.
+  // This explicitly avoids traversing React elements or other complex objects.
+  if (typeof data === 'object') {
+    // For CodeBlockContent objects: { language, code }
+    if ('code' in data && typeof data.code === 'string') {
+      return data.code;
+    }
+    // For Section objects: { subtitle, content, icon? }
+    if ('subtitle' in data && 'content' in data) {
+      // We only process subtitle and content, explicitly ignoring the `icon`.
+      return getSearchableText(data.subtitle) + ' ' + getSearchableText(data.content);
+    }
+  }
+
+  // If the data is not a recognized shape, ignore it.
+  return '';
+};
+
 
 export type LandingPageId = 'home' | 'about';
 
@@ -66,16 +108,38 @@ const App: React.FC = () => {
     if (JS_TS_COMPARISONS_PAGES.some(p => p.id === activePageId)) {
         return { name: 'JS vs TS Comparisons', pages: JS_TS_COMPARISONS_PAGES };
     }
+    if (CONTRIBUTING_PAGES.some(p => p.id === activePageId)) {
+      return { name: 'Contributing', pages: CONTRIBUTING_PAGES };
+    }
     return { name: 'Getting Started', pages: GETTING_STARTED_PAGES };
   }, [activePageId]);
   
   const fuse = useMemo(() => {
     const options = {
-      keys: ['title'],
+      keys: [
+        { name: 'title', weight: 2 },
+        { name: 'content', weight: 1 },
+      ],
       threshold: 0.4,
     };
-    // Prevent circular structure error by only passing serializable data to Fuse.js
-    const searchablePages = ALL_PAGES.map(p => ({ id: p.id, title: p.title }));
+    
+    const searchablePages = ALL_PAGES.map(page => {
+      if (!page || typeof page.id !== 'string' || typeof page.title !== 'string') {
+        return null;
+      }
+
+      // Use the robust helper to extract all text content from the page's sections.
+      // This includes subtitles and all content items (strings, arrays, code blocks),
+      // while safely ignoring any JSX elements (like section icons).
+      const content = getSearchableText(page.sections);
+      
+      return {
+        id: page.id,
+        title: page.title,
+        content: content,
+      };
+    }).filter((p): p is { id: string; title: string; content: string } => p !== null);
+    
     return new Fuse(searchablePages, options);
   }, []);
 
@@ -88,9 +152,10 @@ const App: React.FC = () => {
         projectIntegrations: PROJECT_INTEGRATION_PAGES,
         patterns: PATTERNS_PAGES,
         jsTsComparisons: JS_TS_COMPARISONS_PAGES,
+        contributing: CONTRIBUTING_PAGES,
       };
     }
-    // Fuse returns items with shape { id: string, title: string }
+    // Fuse returns items with shape { item: { id: string, title: string, content: string } }
     const resultIds = new Set(fuse.search(searchQuery).map((result: { item: { id: string } }) => result.item.id));
     
     const results = ALL_PAGES.filter(page => resultIds.has(page.id));
@@ -102,6 +167,7 @@ const App: React.FC = () => {
         projectIntegrations: results.filter(page => PROJECT_INTEGRATION_PAGES.some(p => p.id === page.id)),
         patterns: results.filter(page => PATTERNS_PAGES.some(p => p.id === page.id)),
         jsTsComparisons: results.filter(page => JS_TS_COMPARISONS_PAGES.some(p => p.id === page.id)),
+        contributing: results.filter(page => CONTRIBUTING_PAGES.some(p => p.id === page.id)),
     };
   }, [searchQuery, fuse]);
 
@@ -205,6 +271,7 @@ const App: React.FC = () => {
             projectIntegrationPages={searchResults.projectIntegrations}
             patternsPages={searchResults.patterns}
             jsTsComparisonsPages={searchResults.jsTsComparisons}
+            contributingPages={searchResults.contributing}
             activePageId={activePageId} 
             isSidebarOpen={isSidebarOpen}
             setIsSidebarOpen={setIsSidebarOpen}

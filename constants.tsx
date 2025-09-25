@@ -56,6 +56,7 @@ import { promisesJsVsTsPage } from './content/promisesJsVsTs';
 import { apiRequestJsVsTsPage } from './content/apiRequestJsVsTs';
 import { classInheritanceJsVsTsPage } from './content/classInheritanceJsVsTs';
 import { realWorldSnippetsJsVsTsPage } from './content/realWorldSnippetsJsVsTs';
+import { guidelinePage } from './content/guideline';
 
 export const GETTING_STARTED_PAGES: Page[] = [
   introductionPage,
@@ -132,6 +133,10 @@ export const JS_TS_COMPARISONS_PAGES: Page[] = [
   realWorldSnippetsJsVsTsPage,
 ];
 
+export const CONTRIBUTING_PAGES: Page[] = [
+  guidelinePage,
+];
+
 export const ALL_PAGES: Page[] = [
   ...GETTING_STARTED_PAGES,
   ...JS_PAGES,
@@ -139,4 +144,5 @@ export const ALL_PAGES: Page[] = [
   ...PROJECT_INTEGRATION_PAGES,
   ...PATTERNS_PAGES,
   ...JS_TS_COMPARISONS_PAGES,
+  ...CONTRIBUTING_PAGES,
 ];
